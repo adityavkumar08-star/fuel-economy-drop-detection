@@ -1,0 +1,6 @@
+Model,Val MAE,Test MAE (km/L),Test MAPE %,Test R2
+OLD features: ExtraTrees (v6),0.4141,0.4236,4.8814,0.9224
+NEW: Ridge,0.6225,0.6096,6.8601,0.8453
+NEW: ExtraTrees,0.3831,0.378,4.3151,0.9339
+NEW: HistGB,0.4436,0.416,4.7717,0.9326
+NEW: Stack (grouped CV),0.3929,0.3801,4.3527,0.9401

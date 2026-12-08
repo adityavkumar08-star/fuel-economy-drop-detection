@@ -1,0 +1,25 @@
+Data,Faults,Method,ML_minus,RecallDiff,Lo,Hi
+real trips,mixed,"Hybrid, frozen after 10",Cylinder-group mean (no ML),0.010731052984574108,-0.0036536086035102618,0.024629752769343437
+real trips,mixed,Sequential hybrid,Cylinder-group mean (no ML),0.006036217303822922,0.0013740128116657216,0.011363636363636354
+real trips,mixed,"Two-stage (frozen, then sequential)",Cylinder-group mean (no ML),-0.012072434607645843,-0.02046340041019322,-0.003301327368174764
+real trips,mixed,"Hybrid, frozen after 10",Fleet average (no ML),0.028169014084507005,0.005170136662848059,0.049967431699551416
+real trips,mixed,Sequential hybrid,Fleet average (no ML),0.01676727028839703,0.00770107635580769,0.026843693345755745
+real trips,mixed,"Two-stage (frozen, then sequential)",Fleet average (no ML),0.010731052984574163,0.0020729346241180916,0.0207613579462399
+real trips,early,"Hybrid, frozen after 10",Cylinder-group mean (no ML),-0.0013413816230717357,-0.009819914623988565,0.006980585698746566
+real trips,early,Sequential hybrid,Cylinder-group mean (no ML),0.011401743796110031,0.003856729686987984,0.019472417736580178
+real trips,early,"Two-stage (frozen, then sequential)",Cylinder-group mean (no ML),0.010731052984574108,0.002965744014677438,0.01905558375941298
+real trips,early,"Hybrid, frozen after 10",Fleet average (no ML),0.006036217303822977,-0.006217019470542767,0.019055998465881598
+real trips,early,Sequential hybrid,Fleet average (no ML),0.02481556002682761,0.012757060196762005,0.03744969345077358
+real trips,early,"Two-stage (frozen, then sequential)",Fleet average (no ML),0.04292421193829643,0.02626033898138987,0.06009323681682956
+real 5-trip blocks,mixed,"Hybrid, frozen after 10",Cylinder-group mean (no ML),0.010060362173038295,0.0038629560507759293,0.01622073134399874
+real 5-trip blocks,mixed,Sequential hybrid,Cylinder-group mean (no ML),-0.011401743796110031,-0.0202099056271072,-0.0026303472528966154
+real 5-trip blocks,mixed,"Two-stage (frozen, then sequential)",Cylinder-group mean (no ML),0.0006706908115359234,-0.002873350552467815,0.004926368923134639
+real 5-trip blocks,mixed,"Hybrid, frozen after 10",Fleet average (no ML),0.02012072434607648,0.00962454184348875,0.03135772972601323
+real 5-trip blocks,mixed,Sequential hybrid,Fleet average (no ML),0.005365526492287054,-0.0020790040516162453,0.013046649093086426
+real 5-trip blocks,mixed,"Two-stage (frozen, then sequential)",Fleet average (no ML),0.005365526492287054,0.0007188943495542138,0.010116202187593903
+real 5-trip blocks,early,"Hybrid, frozen after 10",Cylinder-group mean (no ML),0.0,-0.0019855388512534378,0.002031420745508697
+real 5-trip blocks,early,Sequential hybrid,Cylinder-group mean (no ML),0.002012072434607548,-0.002839094888224922,0.006571388593399104
+real 5-trip blocks,early,"Two-stage (frozen, then sequential)",Cylinder-group mean (no ML),-0.0013413816230717357,-0.006419790995397234,0.0033726964379623596
+real 5-trip blocks,early,"Hybrid, frozen after 10",Fleet average (no ML),-0.0013413816230718467,-0.005445658120910029,0.002057825732068202
+real 5-trip blocks,early,Sequential hybrid,Fleet average (no ML),0.009389671361502261,0.0020768940483035683,0.01783386850929785
+real 5-trip blocks,early,"Two-stage (frozen, then sequential)",Fleet average (no ML),0.0046948356807512415,-0.002704990355100806,0.012709455720900405

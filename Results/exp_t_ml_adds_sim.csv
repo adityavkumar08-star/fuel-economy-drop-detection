@@ -1,0 +1,25 @@
+Faults,Method,ML_minus,RecallDiff,CI
+mixed,Prior only,Fleet average (no ML),0.08236683496052546,0.01900515072922489
+mixed,Prior only,Cylinder-group mean (no ML),0.06320822948753946,0.01657235518328127
+mixed,"Hybrid, frozen after 10",Fleet average (no ML),0.06878515957403145,0.012859823557029915
+mixed,"Hybrid, frozen after 10",Cylinder-group mean (no ML),0.027292328086961755,0.010490158299773546
+mixed,Sequential hybrid,Fleet average (no ML),0.006545682029465053,0.005775745189336774
+mixed,Sequential hybrid,Cylinder-group mean (no ML),0.0037352817904577414,0.003995474552451322
+mixed,"Two-stage (frozen, then sequential)",Fleet average (no ML),0.009153617003766108,0.006442420393938841
+mixed,"Two-stage (frozen, then sequential)",Cylinder-group mean (no ML),0.002709502813119561,0.004823454527925753
+early,Prior only,Fleet average (no ML),0.6087270704492735,0.021175517467551717
+early,Prior only,Cylinder-group mean (no ML),0.43096940492477304,0.019787714021383115
+early,"Hybrid, frozen after 10",Fleet average (no ML),0.0038819447263476413,0.002028829246051116
+early,"Hybrid, frozen after 10",Cylinder-group mean (no ML),0.0003000466084865557,0.0014843423504082452
+early,Sequential hybrid,Fleet average (no ML),0.005328146157728908,0.0028976097525883135
+early,Sequential hybrid,Cylinder-group mean (no ML),0.003975078406805706,0.002662176780466884
+early,"Two-stage (frozen, then sequential)",Fleet average (no ML),0.011601246876911286,0.004339943511643916
+early,"Two-stage (frozen, then sequential)",Cylinder-group mean (no ML),0.004574254523657503,0.004044326262179786
+small,Prior only,Fleet average (no ML),0.008838347951078573,0.017118273434074877
+small,Prior only,Cylinder-group mean (no ML),0.007041382500866439,0.01334721480762739
+small,"Hybrid, frozen after 10",Fleet average (no ML),0.07749570657008964,0.014242565732820563
+small,"Hybrid, frozen after 10",Cylinder-group mean (no ML),0.045759578489252405,0.012881981681198277
+small,Sequential hybrid,Fleet average (no ML),0.01961440981677084,0.0064485088745885365
+small,Sequential hybrid,Cylinder-group mean (no ML),0.006522568381539014,0.005409218948031902
+small,"Two-stage (frozen, then sequential)",Fleet average (no ML),0.02119349883772059,0.007344942575085907
+small,"Two-stage (frozen, then sequential)",Cylinder-group mean (no ML),0.005170542238667963,0.00488867677730205
