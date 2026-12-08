@@ -1,0 +1,171 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[margin=0.66in,columnsep=0.25in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,graphicx,caption,enumitem,array,float}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\captionsetup{font=small,labelfont=bf,skip=3pt}
+\setlength{\parskip}{0pt}\setlength{\parindent}{1em}
+\setlist{nosep,leftmargin=1.3em}
+\renewcommand{\arraystretch}{1.0}
+\setlength{\textfloatsep}{6pt}\setlength{\floatsep}{5pt}\setlength{\intextsep}{5pt}
+\newcommand{\ci}[2]{#1\,[#2]}
+
+\title{\vspace{-1.2em}\textbf{Cold-Start Detection of Fuel-Economy Drops:\\ What an ML Expectation Adds to a Car's Own Early Trips}\vspace{-0.4em}}
+\author{Aditya Kumar}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-1.5em}
+\begin{abstract}\small\noindent
+A drop in a car's fuel economy can reveal a mechanical fault, but a newly monitored car has no history to compare against. We study cold-start detection of such drops. A model trained on EPA ratings (47{,}617 gasoline cars; test MAE 0.378 km/L on unseen car models) gives an expected km/L, and CUSUM-type detectors monitor the shortfall against it. The expectation alone is a poor detector (recall 0.12--0.33 on real trips at a 5\% false-alarm budget), and calibrating on the car's own trips is slow. Combining the two, by shrinking the car's early mean and pooling its noise scale toward fleet values learned without labels, raises recall by 0.10--0.13 over own-trips-only at 10 trips on real trip histories of 102 cars with injected faults (95\% intervals from a bootstrap over cars). A sequential version that keeps learning from a prior beats a prior-free self-starting CUSUM in all ten real-data settings tested (e.g.\ recall 0.47 vs.\ 0.30 for 6--15\% faults on single trips). A new control experiment shows that most of this gain does not need the ML model: replacing it by the training-set fleet average costs the sequential hybrid only 0.005--0.025 recall (0.02 or less in simulation), and the detector's recall barely changes when the expectation's error grows from 0 to 13\% (0.92 to 0.91 in simulation), whereas an expectation-only detector collapses (0.64 to 0.09). The ML expectation matters mainly for a detector with very few own trips. The sequential hybrid still loses to the frozen hybrid when the fault starts inside the first 30 trips (0.68 vs.\ 0.87); none of several repairs fixed this. With thresholds retuned on real-ordered histories, false alarms are 2.8--3.6\% of observations, but 5.8--7.5\% of healthy 60-trip histories still raise an alarm. All faults are injected; no public data with real labeled mileage faults was found.
+\end{abstract}
+
+\section{Introduction}
+A car that suddenly burns more fuel per kilometre is often reporting a fault: a failing oxygen sensor, a dragging brake, low tyre pressure or a misfiring cylinder. Drivers rarely notice a 6--15\% change by feel, but fleet operators who log fuel use could be warned automatically, typically with sequential change detection such as CUSUM on the car's own mileage history.
+
+The difficulty is the start of the history. A detector must learn what ``normal'' is for this car, which takes tens of observations; until then it is blind or noisy. The EPA database rates tens of thousands of vehicle models, so a model trained on it can predict what a car should achieve before its first trip. That prediction is off by about 4\% on average (more in real driving), comparable to the faults we want to catch. We ask how to combine the two sources, and how much the ML model actually contributes. Contributions:
+\begin{enumerate}
+\item \textbf{Label-free hybrid calibration.} We shrink the car's early mean toward the ML expectation and pool its noise scale toward fleet values, with weights learned from other cars' early trips and no fault labels (gain over own-only $+0.133$ vs.\ $+0.118$ with labels).
+\item \textbf{Real-noise evidence with honest intervals.} On real trip histories of 102 cars with injected faults, the hybrid beats own-trips-only by 0.10--0.13 recall at 10 trips; five hybrid trips roughly match ten own-only trips (intervals bootstrapped over cars).
+\item \textbf{A sequential hybrid} that starts from a prior and beats a strong prior-free self-starting CUSUM in all ten real-data settings (five fault shapes, two observation units), but not a frozen calibration for faults in the first 30 trips.
+\item \textbf{A control for the ML model.} With a fleet-average or cylinder-group prior in place of the EPA model, and with the prior's error scaled from 0 to 3 times, the sequential hybrid changes by 0.02 recall or less in simulation and 0.03 or less on real trips: the gain comes mostly from the self-calibrating structure.
+\item \textbf{Negative results and an honest false-alarm check:} Dual-CUSUM, BOCPD and several cold-start repairs add nothing; thresholds retuned on real-ordered histories give 2.8--3.6\% false alarms per observation, yet 5.8--7.5\% of healthy 60-trip histories alarm.
+\end{enumerate}
+
+\section{Related Work}
+\textbf{Sequential detection.} CUSUM \citep{page1954} and EWMA \citep{roberts1959} are classical mean-shift detectors \citep{basseville1993}; fast--slow combinations are old \citep{lucas1982}, so we treat Dual-CUSUM as a baseline. ADWIN \citep{bifet2007} and Bayesian online change-point detection \citep{adams2007} are common stream baselines. \textbf{Self-starting charts and shrinkage.} Self-starting CUSUM \citep{hawkins1987,quesenberry1991} estimates the baseline from the data seen so far and is the standard answer when no calibration history exists; we use it as a baseline. Shrinking a unit's estimate toward a population value is empirical Bayes \citep{efron1973}; we apply it to cold-start mileage monitoring with an ML model on public ratings as the prior. \textbf{Data.} fueleconomy.gov \citep{epa} gives laboratory ratings per model; the Vehicle Energy Dataset (VED) \citep{ved} gives real OBD-II logs (383 cars), which we use for real trip noise and real trip histories. Residual monitoring against a model is standard in condition monitoring; our contribution is how the prior and the car's own history are combined in the first trips.
+
+\section{Method}
+\textbf{Expectation and residual.} We predict $\log$ km/L from non-leaking EPA attributes (year, cylinders, displacement, turbo, transmission, interior volume, technology flags, make, class), choosing among Ridge, ExtraTrees, gradient boosting and a stack on validation error (folds grouped by car model). For expected km/L $p$ and measured $y_t$, the shortfall is $r_t=(p-y_t)/p$; a fault drifts it upward.
+
+\textbf{Hybrid calibration (frozen).} Let $\bar x_b$ be the mean of a car's first $b$ residuals. With $a_b,w_b$ fitted by least squares on the healthy windows of other cars,
+\begin{equation}
+\hat\mu_b=a_b+w_b\,\bar x_b,\qquad \hat s_b^{2}=\frac{b\,s_{\rm own}^{2}+K\,s_{\rm pool}^{2}}{b+K},\quad K=10,
+\end{equation}
+and $z_t=(r_t-\hat\mu_b)/\hat s_b$. The weights come from the first 40 trips of other cars with no fault labels, cross-fitted between halves of a fleet.
+
+\textbf{Sequential hybrid.} Starting from a prior mean $m_0$, prior strength $n_0$ (trips) and within-car variance $s_w^2$ (all by the method of moments on established cars), the baseline updates after every trip:
+\begin{align}
+\mu_{t-1}&=\frac{n_0m_0+\sum_{i<t}r_i}{n_0+t-1},\\
+s_{t-1}^2&=\frac{K s_w^2+\sum_{i<t}(r_i-\mu_{t-1})^2}{K+t-1}.
+\end{align}
+\textbf{Detectors.} CUSUM: $S_t=\max(0,S_{t-1}+z_t-k)$, alarm when $S_t>h$, with $k=0.5$ (standard), 0.25 (slow), 1.0 (fast); EWMA; Dual-CUSUM (slow at $h$, fast at $\rho h$). \textbf{Baselines:} ML expectation alone, own trips only ($b$ trips, floored spread), a prior-free self-starting CUSUM, a windowed mean-shift test, and Gaussian BOCPD (hazard $1/60$, default settings).
+
+\section{Experimental Setup}
+\textbf{EPA data.} 47{,}617 gasoline cars remain of 50{,}744 rows; a split by make and model gives 30{,}581 / 7{,}043 / 9{,}993 train/val/test rows, so test cars are unseen models. Columns derived from mpg are excluded as leakage.
+\textbf{Simulated fleets.} 150 cars $\times$ 120 fill-up-sized observations (per-car offset 3\%, season 3\%, autocorrelated noise about 3.5\%); a car is healthy, ramps (40 observations) or steps, with onset at 40--80. Scenarios: mixed (6--15\%), drift (3--6\%), abrupt, large (15--30\%), early (10--20\%, onset 12--30), small (5--9\%) and intermittent (10--20\% on a random half of trips).
+\textbf{Real trips.} From VED we derive km/L for 102 gasoline cars with $\geq$25 usable trips (7{,}866 trips $\geq$3 km), and inject faults into resampled real histories. Observation units are single trips (median noise 15.8\%) or blocks of 5 trips (total km over total litres).
+\textbf{Metrics.} False-alarm rate (FAR) counts any alarm before onset, including healthy cars; recall is the share of faulty cars alarmed; delay counts a miss as the rest of the series. Each threshold is tuned on validation fleets to the fastest setting with FAR $\leq4\%$ and judged against a 5\% budget. Simulation: 30 test fleets, 95\% $t$-intervals. Real data: ten random car splits, intervals by bootstrap over cars. A no-injection check runs each detector on real cars in true time order with the tuned threshold.
+
+\section{Results}
+\textbf{Expectation model.} On unseen models, tuned ExtraTrees with the new features and a log target reaches test MAE 0.378 km/L (4.3\% MAPE, $R^2=0.934$) against 0.424 for the first feature set.
+
+\textbf{Hybrid vs.\ own trips.} In simulation (mixed faults, 30 test fleets, recall intervals $\pm$0.01--0.02; ML only 0.20) the hybrid at 10 own trips (recall 0.75) matches own-only at 20 (0.77), and own-only at 3 trips breaks the budget (FAR 7.3\%). The hybrid beats own-only in all 12 simulator conditions tested when its weights are re-fitted (gain 0.06--0.15, intervals above zero), but the gain vanishes if ML error is tripled and default weights are reused. Fleet-learned weights match labeled ones. On real trips, with faults of 6--15\% the hybrid gains $+0.10$ at 10 trips (0.43 vs.\ 0.33); with 15--30\% it gains $+0.13$ (0.85 vs.\ 0.73); bootstrap intervals over cars exclude zero. An ablation shows most of the gain comes from pooling the noise scale, not from shrinking the mean. Dual-CUSUM, which had three times more tunable settings, shows no consistent advantage over single CUSUM or EWMA; default BOCPD detects almost nothing (recall 0.02--0.05); slow 3--6\% drift is detected for only 9--16\% of cars by any method.
+
+
+
+\textbf{Final comparison.} Table~\ref{tab:final} gives recall at a tuned FAR below 5\% on five fault shapes and three data settings (all FAR $\leq4.7\%$; sequential hybrid 0.5--3.5\%). The sequential hybrid beats the self-starting CUSUM in all ten real-data settings (paired differences $+0.008$ to $+0.215$, all intervals above zero). Against the frozen hybrid it is better in five settings (e.g.\ $+0.050$ [0.036, 0.065] on large faults, single trips; $+0.091$ [0.069, 0.112] on small faults, blocks), ties in three, and loses in the two with faults starting in trips 12--30 ($-0.193$ [$-0.213$, $-0.174$] on trips; $-0.021$ [$-0.029$, $-0.013$] on blocks). Small faults (5--9\%) on single trips stay out of reach (recall $\leq0.25$); averaging 5 trips lifts the sequential hybrid to 0.73, so the observation unit matters more than the detector.
+
+\begin{table*}[t]
+\centering\small
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+Data & Faults & ML only & Own trips (10) & Self-starting & Frozen hybrid & Sequential hybrid\\
+\midrule
+Simulation & mixed 6--15\% & 0.216 & 0.644 & 0.889 & 0.715 & \textbf{0.903}\\
+Simulation & early, onset 12--30 & 0.763 & 0.992 & 0.985 & \textbf{1.000} & 0.990\\
+Simulation & large 15--30\% & 0.592 & 0.941 & 0.990 & 0.975 & \textbf{0.995}\\
+Simulation & small 5--9\% & 0.126 & 0.451 & 0.768 & 0.511 & \textbf{0.789}\\
+Simulation & intermittent & 0.128 & 0.516 & 0.728 & 0.682 & \textbf{0.846}\\
+\midrule
+Real trips & mixed 6--15\% & 0.124 & 0.351 & 0.301 & 0.458 & \textbf{0.468}\\
+Real trips & early, onset 12--30 & 0.474 & 0.809 & 0.462 & \textbf{0.870} & 0.677\\
+Real trips & large 15--30\% & 0.328 & 0.741 & 0.818 & 0.862 & \textbf{0.913}\\
+Real trips & small 5--9\% & 0.091 & 0.188 & 0.086 & \textbf{0.248} & 0.225\\
+Real trips & intermittent & 0.095 & 0.271 & 0.185 & \textbf{0.355} & 0.354\\
+\midrule
+Real 5-trip blocks & mixed 6--15\% & 0.141 & 0.732 & 0.782 & 0.800 & \textbf{0.850}\\
+Real 5-trip blocks & early, onset 12--30 & 0.468 & 0.981 & 0.897 & \textbf{0.990} & 0.968\\
+Real 5-trip blocks & large 15--30\% & 0.317 & 0.953 & 0.972 & 0.970 & \textbf{0.980}\\
+Real 5-trip blocks & small 5--9\% & 0.110 & 0.549 & 0.615 & 0.637 & \textbf{0.728}\\
+Real 5-trip blocks & intermittent & 0.115 & 0.672 & 0.710 & 0.759 & \textbf{0.820}\\
+\bottomrule
+\end{tabular}
+\caption{Recall at a tuned false-alarm rate below 5\% (bold = highest in the row). 95\% intervals are in the released CSV (exp\_o\_final.csv); real-data differences between methods are tested by paired bootstrap over cars in the text.}\label{tab:final}
+\end{table*}
+
+
+\textbf{Cold start.} Several repairs were tried and chosen on simulated validation fleets only (gating baseline updates, a union of the frozen and sequential detectors, a clipped baseline, and a two-stage detector that switches from frozen to sequential at $W=20$); none beat the sequential hybrid overall (two-stage minus sequential between $-0.013$ and $+0.004$ on real data). For faults starting in the first 30 trips on real single trips the frozen hybrid remains best (0.87 vs.\ 0.68), so we recommend it for new cars.
+
+\textbf{What does the EPA model add?} Table~\ref{tab:prior} keeps everything fixed and replaces the ML expectation by the training-set fleet average (typical error 21.4\% in simulation, 20.6\% against a real car's median) or by the cylinder-group mean (13.9\%, 10.7\%); the ML model's error is 4.3\% in simulation and 11.0\% on the real cars. An expectation-only detector depends on the prior completely (simulation, early faults: 0.81 vs.\ 0.20). With own trips the dependence nearly disappears: for the sequential hybrid, ML minus fleet average is $+0.007\pm0.006$ (mixed) and $+0.020\pm0.006$ (small faults) in simulation, $+0.017$ [.008, .027] and $+0.025$ [.013, .037] on real single trips (mixed, early), and $+0.005$ [$-$.002, .013] on 5-trip blocks; against the cylinder-group mean it is $-0.011$ to $+0.011$. The frozen hybrid, which has only 10 own trips, leans on the prior more (ML minus fleet average $+0.069\pm0.013$, simulation, mixed). Scaling the ML error from 0 to 3 times (0 to 13\%) leaves the sequential hybrid at 0.919$\to$0.913 in simulation but lowers the frozen hybrid from 0.82 to 0.72 and the expectation-only detector from 0.64 to 0.09. Make and model are not available for the real cars, so this sweep, and EPA-test-car simulation, stand in for known-model real cars.
+
+\begin{table}[H]
+\centering\footnotesize\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+ & & \multicolumn{2}{c}{Prior only} & \multicolumn{2}{c}{Frozen hybrid} & \multicolumn{2}{c}{Sequential}\\
+Data & Faults & ML & Fleet & ML & Fleet & ML & Fleet\\
+\midrule
+Sim. & mixed & 0.21 & 0.12 & 0.76 & 0.69 & 0.93 & 0.92\\
+Sim. & early & 0.81 & 0.20 & 1.00 & 1.00 & 0.99 & 0.98\\
+Trips & mixed & 0.13 & 0.17 & 0.46 & 0.43 & 0.47 & 0.45\\
+Trips & early & 0.50 & 0.29 & 0.87 & 0.86 & 0.68 & 0.66\\
+Blocks & mixed & 0.15 & 0.17 & 0.81 & 0.79 & 0.85 & 0.84\\
+Blocks & early & 0.49 & 0.27 & 0.99 & 0.99 & 0.97 & 0.96\\
+\bottomrule
+\end{tabular}
+\caption{Recall with the EPA ML prior vs.\ the fleet-average prior (no ML), same fleets, tuned FAR below 5\%. Real data: five car splits.}\label{tab:prior}
+\end{table}
+
+\begin{figure*}[!t]
+\centering\includegraphics[width=\textwidth]{figs/fig7_v12.png}
+\caption{Recall against prior error (simulation); against prior quality (real trips, real 5-trip blocks; mixed faults); false alarms on real-ordered histories by threshold tuning (dashed: 5\%).}\label{fig:v12}
+\end{figure*}
+
+\textbf{False alarms on real histories.} We retuned thresholds on real order: windows of 60 consecutive real trips (stride 10) from the 56 cars with that many trips, faults of 10--20\% injected in time order (onset 15--40), thresholds tuned to FAR $\leq4\%$ on half the cars and tested on the other half, over 20 random splits. Table~\ref{tab:chrono} compares them with thresholds tuned on resampled trips. Retuning moves the sequential hybrid's per-observation FAR from 4.1\% to 2.8\% [1.4, 4.4] at a recall cost (0.51 to 0.47), and raises the frozen hybrid's from 2.2\% to 3.6\% [2.0, 5.4]. Even so, 5.8--7.5\% of healthy 60-trip histories raise at least one alarm, so a per-car-history budget of 5\% is not met by the adaptive detectors; intervals are wide because only 28 cars tune each split. Blocks were not retuned (12 blocks is too short).
+
+\begin{table}[H]
+\centering\scriptsize\setlength{\tabcolsep}{1.8pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & \multicolumn{2}{c}{FAR per observation} & \multicolumn{2}{c}{Healthy histories alarmed}\\
+Method & resampled & real-order & resampled & real-order\\
+\midrule
+Self-starting & .029 & .032 [.014, .053] & .046 & .048 [.019, .086]\\
+Frozen hybrid & .022 & .036 [.020, .054] & .052 & .075 [.041, .116]\\
+Sequential hybrid & .041 & .028 [.014, .044] & .087 & .063 [.030, .101]\\
+Two-stage & .044 & .029 [.011, .045] & .087 & .058 [.023, .096]\\
+\bottomrule
+\end{tabular}
+\caption{Thresholds tuned on resampled trips vs.\ on real-order windows; 60-trip real histories, test cars held out (95\% intervals over cars).}\label{tab:chrono}
+\end{table}
+
+\section{Limitations}
+\textbf{Faults are injected,} in five shapes, into real histories; no public dataset with real labeled mileage faults was found, so rates are conditional on those fault models. \textbf{Units and structure:} trips are resampled within each car, which drops time structure, and the real-order check shows this can understate false alarms. \textbf{Inputs:} VED has no make, model or year, so the expectation for those cars uses cylinders, displacement and turbo only; fuel comes from logged fuel rate or air flow, and the EPA expectation was 12\% off on average. \textbf{Weights} depend on early healthy histories; a fleet where most cars fault early would bias them, and the empirical-Bayes model is only approximate. \textbf{Cold start} is unsolved: no variant, including the two-stage detector, wins everywhere. \textbf{Known-model cars:} the real cars have no make or model, so the ML-error sweep is a scaling of the real error, not a test on known-model real cars. \textbf{Small faults and slow drift} are out of reach on single trips. \textbf{Baselines} are partly simplified (ADWIN-style window, untuned BOCPD), and the real sample is 102 cars (56 for the no-injection check).
+
+\section{Conclusion}
+An EPA-trained expectation gives a useful starting point for a car with no history, but alone it detects only 12--33\% of faulty cars at a 5\% budget. Combining a prior with the car's own early trips raises recall by 0.10--0.13 over own-trips-only at 10 trips, and a sequential version beats a prior-free self-starting CUSUM in every real-data setting tested. Our control shows that the ML model is a small part of that gain: a fleet-average prior comes within 0.005--0.025 recall for the sequential hybrid, and the ML model matters mostly when very few own trips exist. The method loses to a frozen calibration when faults start in the first 30 trips, a two-stage detector does not repair this, small faults on single trips are missed, and even with thresholds retuned on real-ordered histories 5.8--7.5\% of healthy 60-trip histories raise an alarm. Every fault here is injected, so the next step is real labeled faults from a fleet or workshop partner.
+
+\paragraph{Reproducibility.} A Colab notebook downloads the EPA file, embeds the derived real-trip table from VED (102 cars, 7{,}866 trips), uses fixed seeds and writes every table and figure to CSV and PNG. A public repository link will be added before submission.
+
+\begingroup\footnotesize
+\setlength{\bibsep}{1pt}
+\begin{thebibliography}{99}
+\bibitem[Adams and MacKay(2007)]{adams2007} R.~P. Adams and D.~J.~C. MacKay. Bayesian online changepoint detection. arXiv:0710.3742, 2007.
+\bibitem[Basseville and Nikiforov(1993)]{basseville1993} M.~Basseville and I.~V. Nikiforov. \emph{Detection of Abrupt Changes: Theory and Application}. Prentice Hall, 1993.
+\bibitem[Bifet and Gavald\`a(2007)]{bifet2007} A.~Bifet and R.~Gavald\`a. Learning from time-changing data with adaptive windowing. In \emph{SIAM Int.\ Conf.\ on Data Mining}, 2007.
+\bibitem[Efron and Morris(1973)]{efron1973} B.~Efron and C.~Morris. Stein's estimation rule and its competitors: an empirical Bayes approach. \emph{J.\ Amer.\ Statist.\ Assoc.}, 68, 1973.
+\bibitem[EPA()]{epa} U.S.\ Department of Energy and EPA. Fuel economy data. fueleconomy.gov.
+\bibitem[Hawkins(1987)]{hawkins1987} D.~M. Hawkins. Self-starting CUSUM charts for location and scale. \emph{The Statistician}, 36, 1987.
+\bibitem[Lucas(1982)]{lucas1982} J.~M. Lucas. Combined Shewhart--CUSUM quality control schemes. \emph{J.\ Quality Technology}, 1982.
+\bibitem[Oh et~al.(2022)]{ved} G.~Oh, D.~J. LeBlanc and H.~Peng. Vehicle Energy Dataset (VED), a large-scale dataset for vehicle energy consumption research. \emph{IEEE Trans.\ Intelligent Transportation Systems}, 23(4), 2022. arXiv:1905.02081.
+\bibitem[Page(1954)]{page1954} E.~S. Page. Continuous inspection schemes. \emph{Biometrika}, 41(1--2):100--115, 1954.
+\bibitem[Quesenberry(1991)]{quesenberry1991} C.~P. Quesenberry. SPC Q charts for start-up processes and short or long runs. \emph{J.\ Quality Technology}, 23, 1991.
+\bibitem[Roberts(1959)]{roberts1959} S.~W. Roberts. Control chart tests based on geometric moving averages. \emph{Technometrics}, 1(3), 1959.
+\end{thebibliography}
+\endgroup
+\end{document}

@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite it."
+title: "Cold-Start Detection of Fuel-Economy Drops"
+authors:
+  - family-names: Kumar
+    given-names: Aditya
+license: MIT
+version: v12
+date-released: 2026-12-08
