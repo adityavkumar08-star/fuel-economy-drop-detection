@@ -2,6 +2,7 @@
 
 Code and paper draft: *Cold-Start Detection of Fuel-Economy Drops: What an ML Expectation Adds to a Car's Own Early Trips* (Aditya Kumar).
 
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/adityavkumar08-star/fuel-economy-drop-detection/blob/main/notebooks/fuel_drop_v12.ipynb)
 
 ## What this is
 A newly monitored car has no mileage history. We predict an expected km/L from EPA ratings (ML model trained on 47,617 gasoline cars) and combine it with the car's own early trips in CUSUM-type detectors (hybrid calibration and a sequential hybrid).
