@@ -1,4 +1,0 @@
-vehicle_id,fillup_index,distance_km,fuel_litres,expected_kml,fault_start_index,is_faulty
-CAR1,1,520,48.0,11.2,,0
-CAR1,2,505,46.3,11.2,,0
-CAR2,1,610,55.0,12.0,25,1
